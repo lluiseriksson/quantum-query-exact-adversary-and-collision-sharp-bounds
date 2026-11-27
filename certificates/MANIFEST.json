@@ -1,0 +1,22 @@
+{
+  "certificate_count": 16,
+  "paper": 129,
+  "sha256": {
+    "cert01_single_coord_hadamard_identity.json": "7d5e3f280845464ac74c04788a4e362964779ee61a56c71d60402eb46f9dfe09",
+    "cert02_linear_ramp_minimax_exact.json": "9ac07f5fdaab00fbb7f16185e49559f93a367e9bb3afd15ef40d1fd1759aef92",
+    "cert03_witness_hyperplane_annihilation.json": "59cc4fb8313f86507213f0c7722dbcf112fc9f7e4d170efe0ae2a04eb9551035",
+    "cert04_stirling_spectral_multiplicities.json": "d69b989e099a3782ca2515ea24861499b81e6dde24397eca5c244d6b0d49f9c6",
+    "cert05_element_distinctness_hyperplane_spectrum.json": "c6597d35fcdc3e1ef0528f373ed2398b05b1e1f8a4edd01831659a1f0b398932",
+    "cert06_query_diff_hyperplane_exact_isometry.json": "7389c386b7464b43acdf771972863c6839c8d503e4b5a1761778556f9d867a3b",
+    "cert07_global_part1_part2_exact_ldlt.json": "f336b754e0604fa5bff325e8414863b5882f5e4a2066c878d0968a3b710217b4",
+    "cert08_bonferroni_unique_solution_exact.json": "9311c63102e9f81c8aa4214b5a99b70ae9daba42bad4affc1a4bfc990fa12381",
+    "cert09_k_threshold_exact_tightness.json": "fe4c9a796936cdb71b61f9cf356ff4f2f285861aaca2e34c2b334d802107ad69",
+    "cert10_k2_nonasymptotic_table_and_crossover.json": "aa8b31dfe2ad866dfcb05e055eaae53843094692a11d110570ed19421bbec404",
+    "cert11_k3_nonasymptotic_table_and_crossover.json": "3bff3f3267c059ffced336c1872d58b19396f7c73b663bcd55ce61f5827d7295",
+    "cert12_k4_nonasymptotic_table_and_crossover.json": "0a22eacd2e17a4d38f7adb20e7ffaf7d4515cc70e0a29823fd910671941805b7",
+    "cert13_exact_finite_crossovers_k2_k3_k4.json": "066879df9bfc72e161d278965e62214b1e62527786d07f2ac006b4b749398932",
+    "cert14_asymptotic_constants_exact.json": "9e25c4a1f42a1ef7566c16c45e2ce90e1cb85dcf5817e192a74e1894f7b204c4",
+    "cert15_error_amplification_constants.json": "0c80751b50a3f9452b2ce2cdaa4453618b2e2b3d87ae66e6ba5a11eddb64d1c5",
+    "cert16_master_summary_quantum_query.json": "f38548428b477995d13e0bd73d333f7fe1f0c3745405461e4b248e9636d00d96"
+  }
+}

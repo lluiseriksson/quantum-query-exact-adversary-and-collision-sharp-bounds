@@ -1,0 +1,430 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\ADV}{\mathrm{ADV}}
+\newcommand{\THk}{\mathrm{TH}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{\textbf{Sharp Non-Asymptotic Quantum Query Lower Bounds for $k$-Sum\\
+and Element Distinctness via Exact Tensor-Projector Adversary Duals\\
+and Stirling Spectral Multiplicities}}
+
+\author{Lluis Eriksson\thanks{Independent Researcher. Research, formal verification in Lean~4.36.0, zero-float exact rational $\mathrm{LDL}^T$ and Stirling certificate verification, adversarial testing, and manuscript typesetting were conducted with transparent assistance from Google Antigravity. Code is released under MIT; manuscript and figures under CC-BY-4.0. Repository: \nolinkurl{https://github.com/lluiseriksson/quantum-query-exact-adversary-and-collision-sharp-bounds} (\texttt{v1.0.0}).}}
+
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Quantum query lower bounds for $k$-Sum ($\Omega(n^{k/(k+1)})$) and Element Distinctness ($\Omega(n^{2/3})$) are landmark separations beyond the positive-weight adversary barrier $\mathrm{ADV}^+ \le O(\sqrt{n})$, originally proved via polynomial methods~\cite{AaronsonShi2004,Ambainis2005} and negative-weight adversary duals~\cite{BelovsSpalek2013}, and recently revisited via elementary state-difference arguments~\cite{AmbainisKokainis2026}.
+Yet standard proofs suppress explicit leading constants inside asymptotic $O(\cdot)$ notation and rarely determine the finite dimension $n^*$ at which negative-weight bounds overtake the positive-weight barrier.
+We establish three exact, zero-$O(\cdot)$ structural theorems backed by constructive Lean~4.36.0 proofs and zero-float rational $\mathrm{LDL}^T$ certificates.
+First, for every $k \ge 1$ and finite abelian group $G$ of order $q \ge 2$, we prove that the single-subset tensor projector $H_S(\alpha) = \sum_{T \subseteq S} \alpha_{|T|} E_T$ ($\alpha_0 = 1$, $\alpha_k = 0$) satisfies the exact minimax query-difference law $\|H_S(\alpha) \circ \Delta_i\|_{\mathrm{op}} = \frac{q-1}{q}\max_{0 \le j \le k-1}|\alpha_j - \alpha_{j+1}| \ge \frac{q-1}{qk}$ (uniquely attained by the linear ramp $\alpha_j = 1 - j/k$), while the binary cutoff $H_S = I_{q^k} - E_1^{\otimes k}$ restricted via column inclusion $\Pi_{E_S}$ ($P_{E_S} := \Pi_{E_S}\Pi_{E_S}^T$) to the solution hyperplane $E_S = \{y \in G^k : \sum_{j \in S} y_j = 0\}$ (and identically for Element Distinctness $y_1 = y_2$ at $k = 2$) yields a Gram operator $H_S P_{E_S} H_S^T = (H_S\Pi_{E_S})(H_S\Pi_{E_S})^T$ with exact nonzero eigenvalues $m/q$ ($1 \le m \le \min(k, q)$) and \emph{Stirling multiplicities} $S_2(k, m)\prod_{j=1}^{m-1}(q - j)$, implying $\|H_S P_{E_S} H_S^T\|_{\mathrm{op}} = \min(k, q)/q$ identically (equaling $k/q$ whenever $q \ge k$).
+Second, combining the truncated-ramp block adversary $\Gamma_S = (H_S \otimes B_S^{(d)})(\Pi_{E_S} \otimes I_{G^{[n]\setminus S}})$ with Bonferroni unique-solution counting ($q \ge (4k+1)\binom{n}{k}$, $\rho = \binom{n}{k}/q$) cancels $q$ completely and delivers an explicit non-asymptotic bound $\ADV^\pm \ge (1 - \rho - \sqrt{k\rho})\bigl[(1 - \rho)\bigl(\binom{d+k-2}{k-1}/\binom{n}{k} + \frac{k(n-k)}{n d^2}\bigr)\bigr]^{-1/2}$ valid for all $n \ge k+1$ and $1 \le d \le n - k$, certifying explicit constants $c_2 > 0.428$ ($n^{2/3}$, large-$q$ limit $0.514$), $c_3 > 0.341$ ($n^{3/4}$, limit $0.408$), and $c_4 > 0.299$ ($n^{4/5}$, limit $0.357$).
+Third, we give a self-contained $4$-line proof of the positive-weight certificate barrier $\ADV^+(f) \le \sqrt{C_0(f)C_1(f)} \le \sqrt{C_1(f)n}$, prove exact tightness $\ADV^+(\THk_k^n) = \sqrt{k(n-k+1)}$ on $k$-Threshold, and certify exact finite crossovers (under four-digit rational square-root bounds) where Theorem~\ref{thm:nonasymp} strictly pierces $\sqrt{kn}$: $n^* = 1{,}290$ ($k = 2$), $n^* = 668$ ($k = 3$), and $n^* = 571$ ($k = 4$).
+Twenty constructive Lean~4.36.0 theorems ($0$~\texttt{sorry}, $0$~\texttt{Classical.choice}), $16$ zero-float Python certificates, and $56$ adversarial tests accompany the paper.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Given oracle access to an input $x = (x_1, \dots, x_n) \in G^n$ over a finite abelian group $G$ of order $q = |G|$, the \emph{$k$-Sum problem} ($k\text{-}\mathrm{SUM}_{n, G}$, $k \ge 2$) asks whether there exists a $k$-element subset $S \subseteq [n]$ satisfying $\sum_{j \in S} x_j = 0$, while \emph{Element Distinctness} ($\mathrm{ED}_{n, G}$) asks whether there exist distinct indices $i \neq j$ with $x_i - x_j = 0$.
+In the bounded-error quantum query model (two-sided error $\varepsilon \in [0, 1/2)$), the optimal query complexity is $\Theta(n^{2/3})$ for Element Distinctness~\cite{Ambainis2004,AaronsonShi2004,Ambainis2005} and $\Theta(n^{k/(k+1)})$ for $k$-Sum over sufficiently large groups~\cite{BelovsSpalek2013,AmbainisKokainis2026}, sharply surpassing the $\Theta(\sqrt{n})$ ceiling imposed on all positive-weight adversary bounds by the certificate-size barrier~\cite{Ambainis2002,SpalekSzegedy2005}.
+
+By the generalized (negative-weight) adversary theorem of H{\o}yer, Lee, and \v{S}palek~\cite{HoyerLeeSpalek2007} (proven tight up to constants by Reichardt~\cite{Reichardt2011}), for any Boolean function $f : D \to \{0, 1\}$ ($D = X_0 \sqcup X_1 \subseteq G^n$) and any nonzero real matrix $\Gamma \in \RR^{X_0 \times X_1}$,
+\begin{equation}
+  Q_\varepsilon(f) \;\ge\; \frac{1 - 2\sqrt{\varepsilon(1 - \varepsilon)}}{2}\,\ADV^\pm(f),
+  \qquad
+  \ADV^\pm(f) \;:=\; \sup_{\Gamma \neq 0}\,\frac{\|\Gamma\|_{\mathrm{op}}}{\max_{i \in [n]}\|\Gamma \circ \Delta_i\|_{\mathrm{op}}},
+  \label{eq:hls}
+\end{equation}
+where $(\Delta_i)_{x, y} = \mathbf{1}[x_i \neq y_i]$ is the $i$-th coordinate-difference indicator and $\circ$ denotes the Hadamard product.
+Motivated by Belovs--\v{S}palek's adversary construction~\cite{BelovsSpalek2013} and the recent elementary state-difference proof of Ambainis and Kokainis~\cite{AmbainisKokainis2026}, we isolate the exact finite-dimensional spectral algebra behind~\eqref{eq:hls} and obtain three completely explicit, zero-$O(\cdot)$ results:
+
+\begin{enumerate}
+  \item \textbf{Exact Tensor-Projector Minimax Law and Stirling Spectral Multiplicities (Theorem~\ref{thm:stirling}).}
+  We determine the exact query-difference operator norm of any Hamming-weight tensor projector $H_S(\alpha)$ on $G^k$, prove that $H_S P_{E_S} H_S^T$ ($P_{E_S} := \Pi_{E_S}\Pi_{E_S}^T$) splits into rank-$1$ shift-equivalence classes with exact nonzero eigenvalues $m/q$ ($1 \le m \le \min(k, q)$) and Stirling multiplicities $S_2(k, m)\prod_{j=1}^{m-1}(q - j)$ (equally valid for $k$-Sum and Element Distinctness), and prove that $(H_S(\mathrm{lin}) \circ \Delta_i)\Pi_{E_S}$ is an exact scaled isometry.
+
+  \item \textbf{Zero-$O(\cdot)$ Non-Asymptotic $\Omega(n^{k/(k+1)})$ Lower Bounds with Exact $q$-Cancellation (Theorem~\ref{thm:nonasymp}).}
+  Combining the truncated-ramp block adversary $\Gamma_S = (H_S \otimes B_S^{(d)})(\Pi_{E_S}\otimes I_{G^{[n]\setminus S}})$ with exact Bonferroni unique-solution counting ($q \ge (4k+1)\binom{n}{k}$) cancels $q$ identically between numerator and denominator, yielding closed-form rational lower bounds valid for every finite $n \ge k + 1$ and explicit leading constants $c_k$.
+
+  \item \textbf{Positive-Weight Certificate Barrier, $k$-Threshold Tightness, and Certified Crossovers (Theorem~\ref{thm:barrier}).}
+  We give a self-contained proof of $\ADV^+(f) \le \sqrt{C_0(f)C_1(f)} \le \sqrt{C_1(f)n}$, certify exact equality on $k$-Threshold $\THk_k^n$, and pinpoint the exact finite dimensions $n^*$ where Theorem~\ref{thm:nonasymp} strictly pierces $\sqrt{kn}$ ($n^* = 1{,}290$ for $k=2$, $668$ for $k=3$, $571$ for $k=4$).
+\end{enumerate}
+
+\section{Exact Tensor-Projector Spectrum and Stirling Multiplicity Law}
+\label{sec:stirling}
+
+Let $G$ be any finite abelian group of order $q \ge 2$.
+On $\CC^G$ (identified with $\CC^q$), define the orthogonal projectors $E_0 := \frac{1}{q} J_q$ (onto $\CC\one_q$) and $E_1 := I_q - E_0$ (onto $\one_q^\perp$), and let $\Delta := J_q - I_q$ be the single-coordinate difference matrix.
+For any $k$-element subset $S \subseteq [n]$ and any subset $T \subseteq S$, write $E_T := \bigl(\bigotimes_{j \in T} E_1\bigr) \otimes \bigl(\bigotimes_{j \in S \setminus T} E_0\bigr)$ on $\CC^{G^S}$, so $\sum_{T \subseteq S} E_T = I_{q^k}$.
+Given a weight vector $\alpha = (\alpha_0, \dots, \alpha_k) \in \RR^{k+1}$, define $H_S(\alpha) := \sum_{T \subseteq S} \alpha_{|T|} E_T$, and denote by $H_S := I_{q^k} - E_1^{\otimes k}$ the binary cutoff ($\alpha_0 = \dots = \alpha_{k-1} = 1$, $\alpha_k = 0$) and by $H_S(\mathrm{lin})$ the linear ramp ($\alpha_j = 1 - j/k$).
+Let $\Pi_{E_S} \in \{0, 1\}^{q^k \times q^{k-1}}$ denote the column inclusion isometry for the solution hyperplane $E_S := \{y \in G^S : \sum_{j \in S} y_j = 0\}$ (size $|E_S| = q^{k-1}$), or at $k = 2$ for the Element Distinctness hyperplane $E_S^{\mathrm{ED}} := \{y \in G^2 : y_1 - y_2 = 0\}$, and let $P_{E_S} := \Pi_{E_S}\Pi_{E_S}^T \in \{0, 1\}^{q^k \times q^k}$ be the corresponding diagonal orthogonal projector onto $\CC^{E_S}$.
+
+\begin{theorem}[Tensor-Projector Minimax Law, Stirling Spectrum, and Hyperplane Isometry]
+\label{thm:stirling}
+For every finite abelian group $G$ of order $q \ge 2$ and every $k \ge 1$:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Single-coordinate cancellation and minimax ramp law:} On $\CC^q$, $(E_0 + E_1) \circ \Delta = 0$ and $E_0 \circ \Delta = \frac{q-1}{q} E_0 - \frac{1}{q} E_1$. Hence for every $\alpha \in \RR^{k+1}$ with $\alpha_0 = 1$, $\alpha_k = 0$ and every $i \in S$,
+  \begin{equation}
+    \|H_S(\alpha) \circ \Delta_i\|_{\mathrm{op}}
+    \;=\; \frac{q - 1}{q}\,\max_{0 \le j \le k - 1} |\alpha_j - \alpha_{j+1}|
+    \;\ge\; \frac{q - 1}{q k},
+    \label{eq:ramp-minimax}
+  \end{equation}
+  with equality if and only if $\alpha_j = 1 - j/k$ is the linear ramp $H_S(\mathrm{lin})$.
+
+  \item[\textup{(b)}] \emph{Exact witness annihilation and Stirling spectral multiplicities:} For both $k$-Sum ($E_S$) and Element Distinctness ($E_S^{\mathrm{ED}}$, $k = 2$), $H_S |\one_{E_S}\rangle = \frac{1}{q}|\one_{G^k}\rangle$ identically. Moreover, the $q^k \times q^k$ Gram operator $H_S P_{E_S} H_S^T = (H_S \Pi_{E_S})(H_S \Pi_{E_S})^T$ has rank $q^{k-1}$ and exact nonzero eigenvalues $m/q$ ($1 \le m \le \min(k, q)$) with multiplicities
+  \begin{equation}
+    \mathrm{mult}\!\left(\frac{m}{q}\right) \;=\; S_2(k, m)\,\prod_{j=1}^{m-1}(q - j)
+    \qquad \bigl(1 \le m \le \min(k, q)\bigr),
+    \label{eq:stirling-mult}
+  \end{equation}
+  where $S_2(k, m)$ denotes the Stirling number of the second kind (and $\prod_{j=1}^{m-1}(q - j) = 0$ for $m > q$).
+  In particular,
+  \begin{equation}
+    \sum_{m=1}^{\min(k,q)} \mathrm{mult}\!\left(\frac{m}{q}\right) = q^{k-1},\;\;
+    \tr\bigl(H_S P_{E_S} H_S^T\bigr) = \frac{q^k - (q - 1)^k}{q},\;\;
+    \|H_S P_{E_S} H_S^T\|_{\mathrm{op}} = \frac{\min(k, q)}{q}
+    \label{eq:hs-norm}
+  \end{equation}
+  (equaling $k/q$ whenever $q \ge k$).
+
+  \item[\textup{(c)}] \emph{Exact hyperplane query-difference Gram identities:} For every $i \in S$, the linear ramp satisfies the exact scaled-isometry identity
+  \begin{equation}
+    \bigl((H_S(\mathrm{lin}) \circ \Delta_i)\Pi_{E_S}\bigr)^T \bigl((H_S(\mathrm{lin}) \circ \Delta_i)\Pi_{E_S}\bigr)
+    \;=\; \frac{q - 1}{q^2 k^2}\,I_{q^{k-1}},
+    \label{eq:lin-isom}
+  \end{equation}
+  while the binary cutoff $H_S = I_{q^k} - E_1^{\otimes k}$ gives $G_i^{\mathrm{bin}} := ((H_S \circ \Delta_i)\Pi_{E_S})^T((H_S \circ \Delta_i)\Pi_{E_S})$ with exact trace $\tr(G_i^{\mathrm{bin}}) = \frac{(q-1)^k}{q^2}$ and exact operator-norm bound
+  \begin{equation}
+    \bigl\|(H_S \circ \Delta_i)\Pi_{E_S}\bigr\|_{\mathrm{op}}^2 \;\le\; \frac{q - 1}{q^2}.
+    \label{eq:bin-qdiff}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof of \textup{(a)}.}
+Since $E_0 + E_1 = I_q$ and $\Delta$ has zero diagonal, $(E_0 + E_1)\circ\Delta = 0$, while $E_0 \circ \Delta = \frac{1}{q}(J_q - I_q) = E_0 - \frac{1}{q}(E_0 + E_1) = \frac{q-1}{q}E_0 - \frac{1}{q}E_1$ (Lean~\texttt{thm01}--\texttt{thm02}).
+Pairing each $R \subseteq S\setminus\{i\}$ with $R \cup \{i\}$ in $H_S(\alpha)$ yields
+\[
+  H_S(\alpha) \circ \Delta_i \;=\; \sum_{R \subseteq S \setminus \{i\}} (\alpha_{|R|} - \alpha_{|R|+1})\,\bigl((E_0 \circ \Delta)_i \otimes E_R\bigr).
+\]
+Because the projectors $E_R$ are mutually orthogonal and $\|E_0 \circ \Delta\|_{\mathrm{op}} = \max(\frac{q-1}{q}, \frac{1}{q}) = \frac{q-1}{q}$, the exact norm equality in~\eqref{eq:ramp-minimax} follows; telescoping $\sum_{j=0}^{k-1}(\alpha_j - \alpha_{j+1}) = \alpha_0 - \alpha_k = 1$ gives $\max_j |\alpha_j - \alpha_{j+1}| \ge 1/k$ with equality iff $\alpha_j - \alpha_{j+1} = 1/k$ (Lean~\texttt{thm03}--\texttt{thm04}).
+
+\medskip
+\noindent\emph{Proof of \textup{(b)}.}
+Let $\{\chi_s : s \in \widehat{G}^k\}$ be the orthonormal Fourier character basis of $\CC^{G^k}$ (since $G$ is finite abelian, $\widehat{G} \cong G$).
+On the subgroup hyperplane $E_S = \{y \in G^k : \sum_{j=1}^k y_j = 0\}$, the restriction $\chi_s|_{E_S}$ equals $\chi_{s'}|_{E_S}$ if and only if $s' - s = a\one_k$ for some $a \in \widehat{G}$.
+Thus $P_{E_S} = \Pi_{E_S}\Pi_{E_S}^T$ (as an operator on $\CC^{G^k}$) is block-diagonal across the $q^{k-1}$ shift-equivalence classes $[s] = \{s + a\one_k : a \in \widehat{G}\}$, acting on each class as $\frac{1}{q} |u_{[s]}\rangle\langle u_{[s]}|$ where $|u_{[s]}\rangle = \sum_{a \in \widehat{G}} |\chi_{s + a\one_k}\rangle$.
+In Fourier space, $H_S = I_{q^k} - E_1^{\otimes k}$ is the diagonal projector retaining precisely those $s \in \widehat{G}^k$ with at least one zero coordinate.
+Inside the shift class $[s]$, an element $s + a\one_k$ has a zero coordinate iff $-a \in \{s_1, \dots, s_k\}$; hence the number of surviving basis states in $[s]$ is exactly $m(s) := |\{s_1, \dots, s_k\}| \in \{1, \dots, \min(k, q)\}$.
+Therefore $H_S |u_{[s]}\rangle$ has squared norm $m(s)$, making $H_S P_{E_S} H_S^T = \sum_{[s]} \frac{1}{q} (H_S |u_{[s]}\rangle)(H_S |u_{[s]}\rangle)^*$ an orthogonal sum of rank-$1$ operators with eigenvalues $m(s)/q$.
+The number of tuples $s \in \widehat{G}^k$ with $m$ distinct coordinates is $S_2(k, m)\prod_{j=0}^{m-1}(q - j)$, and dividing by the shift-class size $q$ yields~\eqref{eq:stirling-mult}.
+For $E_S^{\mathrm{ED}} = \{y_1 - y_2 = 0\}$, the shift classes are $\{(s_1 + a, s_2 - a)\}$, which have the identical count $m(s) = |\{s_1, -s_2\}| \in \{1, 2\}$, so the spectrum is identical.
+In particular, the unique $m = 1$ class $[0]$ corresponds to $|\one_{E_S}\rangle$, giving $H_S |\one_{E_S}\rangle = \frac{1}{q}|\one_{G^k}\rangle$.
+
+\medskip
+\noindent\emph{Proof of \textup{(c)}.}
+Fixing $i \in S$, every $y \in E_S$ is uniquely determined by $y_{S\setminus\{i\}} \in G^{k-1}$ via $y_i = -\sum_{r \in S\setminus\{i\}} y_r$ (or $y_1 = y_2$ for $\mathrm{ED}$).
+For $H_S(\mathrm{lin})$, $(H_S(\mathrm{lin})\circ\Delta_i) = \frac{1}{k}(E_0 \circ \Delta)_i \otimes I_{G^{S\setminus\{i\}}}$.
+For any $y, y' \in E_S$, the $(y, y')$-entry of $((H_S(\mathrm{lin})\circ\Delta_i)\Pi_{E_S})^T((H_S(\mathrm{lin})\circ\Delta_i)\Pi_{E_S})$ vanishes whenever $y_{S\setminus\{i\}} \neq y'_{S\setminus\{i\}}$, and for $y = y'$ equals $\frac{1}{k^2}\sum_{x_i \neq y_i} \frac{1}{q^2} = \frac{q-1}{q^2 k^2}$, proving~\eqref{eq:lin-isom}.
+For $H_S = I_{q^k} - E_1^{\otimes k}$, $(H_S \circ \Delta_i) = (E_0 \circ \Delta)_i \otimes E_1^{\otimes(S\setminus\{i\})}$, so
+\[
+  \bigl\|(H_S \circ \Delta_i)\Pi_{E_S}\bigr\|_{\mathrm{op}}^2
+  \;\le\; \bigl\|\bigl((E_0 \circ \Delta)_i \otimes I_{G^{S\setminus\{i\}}}\bigr)\Pi_{E_S}\bigr\|_{\mathrm{op}}^2
+  \;=\; \frac{q - 1}{q^2},
+\]
+since $E_1^{\otimes(S\setminus\{i\})}$ is a contraction (and direct diagonal summation over $y \in E_S$ yields trace $\frac{q-1}{q^2}\tr(E_1^{\otimes(k-1)}) = \frac{(q-1)^k}{q^2}$; Lean~\texttt{thm05} and Certificate~\texttt{cert06}).
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_stirling_spectrum_and_global_bounds.png}
+  \caption{\textbf{Exact Stirling spectral multiplicities and two-part cutoff trade-off.}
+  \textup{(a)} Normalized eigenvalue multiplicities $\mathrm{mult}(m/q)/q^{k-1} = S_2(k,m)\prod_{j=1}^{m-1}(q-j)/q^{k-1}$ of $H_S P_{E_S} H_S^T$ at $q = 5$ for $k = 3$ ($1, 12, 12$) and $k = 4$ ($1, 28, 72, 24$) (Theorem~\ref{thm:stirling}(b), Certificate~\texttt{cert04}).
+  \textup{(b)} Two-part query-difference trade-off at $n = 5{,}000$, $k = 2$: balancing Part~1 ($\binom{d}{1}/\binom{n}{2}$) against Part~2 ($\frac{2(n-2)}{n d^2}$) isolates the sharp minimum at $d^* = 368 \asymp n^{2/3}$.}
+  \label{fig:stirling}
+\end{figure}
+
+\section{Explicit Zero-\texorpdfstring{$O(\cdot)$}{O(.)} Non-Asymptotic \texorpdfstring{$\Omega(n^{k/(k+1)})$}{Omega(n k/(k+1))} Bounds}
+\label{sec:nonasymp}
+
+Let $k \ge 2$, $n \ge k + 1$, and $d \in \{1, \dots, n - k\}$.
+For each $k$-subset $S \subseteq [n]$, define the truncated linear-ramp operator on the complement $[n]\setminus S$:
+\begin{equation}
+  B_S^{(d)} \;:=\; \sum_{\substack{W \subseteq [n]\setminus S \\ |W| < d}} \Bigl(1 - \frac{|W|}{d}\Bigr) E_W,
+  \qquad
+  \Gamma_S \;:=\; \bigl(H_S \otimes B_S^{(d)}\bigr)\,\widetilde{\Pi}_{E_S},
+  \label{eq:block-adv}
+\end{equation}
+where $\widetilde{\Pi}_{E_S} := \Pi_{E_S} \otimes I_{G^{[n]\setminus S}}$ restricts columns to $\{y \in G^n : \sum_{j \in S} y_j = 0\}$ (or $y_u = y_v$ for $\mathrm{ED}_{n, G}$ at $k = 2$).
+Let $X_0 \subseteq G^n$ be the set of zero-instances (no $k$-subset sums to $0$, resp.\ all coordinates distinct), and let $X_1^{\mathrm{uniq}} \subseteq G^n$ be the set of unique-solution one-instances (precisely one $k$-subset $S(y)$ satisfies the equation).
+Since every $y \in X_1^{\mathrm{uniq}}$ belongs to a unique $E_{S(y)}$, the horizontal block concatenation $\Gamma := [\Gamma_S]_{|S|=k}$ restricts cleanly to a valid adversary matrix $\Gamma^{\mathrm{res}} := \Pi_{X_0}\Gamma\Pi_{X_1^{\mathrm{uniq}}} \in \RR^{X_0 \times X_1^{\mathrm{uniq}}}$.
+
+\begin{theorem}[Zero-$O(\cdot)$ Non-Asymptotic Quantum Query Lower Bound for $k$-Sum and Element Distinctness]
+\label{thm:nonasymp}
+Let $k \ge 2$, $n \ge k + 1$, $d \in \{1, \dots, n - k\}$, and let $G$ be any finite abelian group of order $q \ge (4k + 1)\binom{n}{k}$, setting $\rho := \binom{n}{k}/q \in \bigl(0, \frac{1}{4k+1}\bigr]$.
+Then for both $k\text{-}\mathrm{SUM}_{n, G}$ (all $k \ge 2$) and $\mathrm{ED}_{n, G}$ ($k = 2$):
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Exact two-part query-difference upper bound:} For every coordinate $i \in [n]$,
+  \begin{equation}
+    \|\Gamma^{\mathrm{res}} \circ \Delta_i\|_{\mathrm{op}}^2
+    \;\le\; \|\Gamma \circ \Delta_i\|_{\mathrm{op}}^2
+    \;\le\; \frac{q - 1}{q^2}\binom{d + k - 2}{k - 1}
+          \;+\; \frac{k}{q}\binom{n - 1}{k}\Bigl(\frac{q - 1}{q}\Bigr)^2\frac{1}{d^2}.
+    \label{eq:two-part}
+  \end{equation}
+
+  \item[\textup{(b)}] \emph{Exact Bonferroni--Cauchy--Schwarz norm lower bound:}
+  \begin{equation}
+    \|\Gamma^{\mathrm{res}}\|_{\mathrm{op}}
+    \;\ge\; \sqrt{\frac{\binom{n}{k}}{q}}\;\frac{1 - \rho - \sqrt{k\rho}}{\sqrt{1 - \rho}}
+    \;>\; 0.
+    \label{eq:bonferroni-lb}
+  \end{equation}
+
+  \item[\textup{(c)}] \emph{Exact $q$-cancelled non-asymptotic adversary bound:} Combining~\eqref{eq:two-part} and~\eqref{eq:bonferroni-lb} cancels $q$ identically (since $\frac{q-1}{q} < 1$ and $\binom{n-1}{k}/\binom{n}{k} = \frac{n-k}{n}$), giving
+  \begin{equation}
+    \ADV^\pm \;\ge\;
+    \frac{1 - \rho - \sqrt{k\rho}}{\sqrt{(1 - \rho)\left(\dfrac{\binom{d + k - 2}{k - 1}}{\binom{n}{k}} + \dfrac{k(n - k)}{n\,d^2}\right)}},
+    \label{eq:main-bound}
+  \end{equation}
+  and hence $Q_\varepsilon \ge \frac{1 - 2\sqrt{\varepsilon(1-\varepsilon)}}{2}\,\ADV^\pm$.
+  Choosing $d = \bigl\lceil \bigl(\frac{2}{k-1}\bigr)^{1/(k+1)} n^{k/(k+1)}\bigr\rceil$ gives $\ADV^\pm \ge (c_k - o(1)) n^{k/(k+1)}$ with certified constants (Certificate~\texttt{cert14}):
+  $c_2 > 0.428$ at $\rho = 1/79$ (large-$q$ limit $2^{-1/6}/\sqrt{3} \approx 0.514$),
+  $c_3 > 0.341$ at $\rho = 1/119$ (limit $1/\sqrt{6} \approx 0.408$), and
+  $c_4 > 0.299$ at $\rho = 1/159$ (limit $0.357$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof of \textup{(a)}.}
+Since $\Pi_{X_0}$ and $\Pi_{X_1^{\mathrm{uniq}}}$ are orthogonal projections, $\|\Gamma^{\mathrm{res}} \circ \Delta_i\|_{\mathrm{op}}^2 \le \|\Gamma \circ \Delta_i\|_{\mathrm{op}}^2 = \bigl\|\sum_{|S|=k} (\Gamma_S \circ \Delta_i)(\Gamma_S \circ \Delta_i)^T\bigr\|_{\mathrm{op}}$.
+Split the sum over $S$ into Part~1 ($i \in S$) and Part~2 ($i \notin S$).
+For Part~1 ($i \in S$), $B_S^{(d)}$ does not touch coordinate $i$, so
+\[
+  \Gamma_S \circ \Delta_i \;=\; \bigl((H_S \circ \Delta_i) \otimes B_S^{(d)}\bigr)\,\widetilde{\Pi}_{E_S}.
+\]
+By Theorem~\ref{thm:stirling}(c), $\|(H_S \circ \Delta_i)\Pi_{E_S}\|_{\mathrm{op}}^2 \le \frac{q-1}{q^2}$, and because $H_S \circ \Delta_i = (E_0 \circ \Delta)_i \otimes E_1^{\otimes(S\setminus\{i\})}$ acts strictly on the weight-$(k-1)$ subspace $E_1^{\otimes(S\setminus\{i\})}$ outside $i$, the row-space of $(\Gamma_S \circ \Delta_i)(\Gamma_S \circ \Delta_i)^T$ is supported strictly on Fourier subspaces $E_T$ whose projection $R := T \setminus \{i\}$ satisfies $S \setminus \{i\} \subseteq R$ and $|R \setminus (S \setminus \{i\})| \le d - 1$ (hence $|R| \le d + k - 2$).
+Fixing any $R \subseteq [n]\setminus\{i\}$ of size $r \le d + k - 2$, at most $\binom{r}{k-1} \le \binom{d+k-2}{k-1}$ subsets $S \ni i$ satisfy $S\setminus\{i\} \subseteq R$, and each contributes operator norm at most $\frac{q-1}{q^2}$ (since $0 \le 1 - |W|/d \le 1$).
+Because distinct subspaces $E_R \otimes \CC^{G^{(i)}}$ are pairwise orthogonal, the Part~1 sum has operator norm at most $\frac{q-1}{q^2}\binom{d+k-2}{k-1}$.
+
+For Part~2 ($i \notin S$), $H_S$ does not touch coordinate $i$, so $\Gamma_S \circ \Delta_i = (H_S \Pi_{E_S}) \otimes (B_S^{(d)} \circ \Delta_i)$.
+By Theorem~\ref{thm:stirling}(a), $\|B_S^{(d)} \circ \Delta_i\|_{\mathrm{op}} = \frac{q-1}{q d}$, and since $q \ge (4k+1)\binom{n}{k} > k$, Theorem~\ref{thm:stirling}(b) gives $\|H_S \Pi_{E_S}\|_{\mathrm{op}}^2 = \|H_S P_{E_S} H_S^T\|_{\mathrm{op}} = \frac{k}{q}$.
+Summing the operator norms over all $\binom{n-1}{k}$ subsets $S \not\ni i$ via the triangle inequality gives the Part~2 term $\frac{k}{q}\binom{n-1}{k}\bigl(\frac{q-1}{q}\bigr)^2\frac{1}{d^2}$, proving~\eqref{eq:two-part}.
+
+\medskip
+\noindent\emph{Proof of \textup{(b)}.}
+By the union bound, $|G^n \setminus X_0| \le \binom{n}{k} q^{n-1} = \rho q^n$, so $|X_0| \ge (1 - \rho) q^n$.
+For any two distinct $k$-subsets $S \neq S'$, the defining linear equations $\sum_{j \in S} y_j = 0$ and $\sum_{j \in S'} y_j = 0$ (and likewise $y_u = y_v$ vs.\ $y_{u'} = y_{v'}$ for $\{u,v\} \neq \{u',v'\}$) are linearly independent over $G$ since $S' \setminus S \neq \emptyset$; thus $|E_S \cap E_{S'}| = q^{n-2}$ identically.
+By Bonferroni's union bound over the $\binom{n}{k} - 1$ subsets $S' \neq S$,
+\[
+  |X_1^{\mathrm{uniq}}|
+  \;=\; \sum_{|S|=k} |X_1^{\mathrm{uniq}} \cap E_S|
+  \;\ge\; \binom{n}{k}\Bigl(q^{n-1} - \bigl(\tbinom{n}{k} - 1\bigr)q^{n-2}\Bigr)
+  \;\ge\; (1 - \rho)\binom{n}{k} q^{n-1}
+  \;=\; (1 - \rho)\rho q^n.
+\]
+For every $y \in X_1^{\mathrm{uniq}}$ with unique witness $S$, because $H_S^T |\one_{G^k}\rangle = |\one_{G^k}\rangle$ and $(B_S^{(d)})^T |\one_{G^{n-k}}\rangle = |\one_{G^{n-k}}\rangle$ (as $\alpha_0 = \beta_0 = 1$ and $E_1 |\one_q\rangle = 0$), we obtain $\langle \one_{G^n} | \Gamma | y \rangle = \langle \one_{G^n} | H_S \otimes B_S^{(d)} | y \rangle = 1$.
+Hence $\langle \one_{G^n} | \Gamma | \one_{X_1^{\mathrm{uniq}}} \rangle = |X_1^{\mathrm{uniq}}|$.
+Moreover, by Theorem~\ref{thm:stirling}(b) and $\|B_S^{(d)}\|_{\mathrm{op}} \le 1$, $\|\Gamma\|_{\mathrm{op}}^2 = \bigl\|\sum_{|S|=k} (H_S P_{E_S} H_S^T)\otimes (B_S^{(d)})^2\bigr\|_{\mathrm{op}} \le \binom{n}{k}\frac{k}{q} = k\rho$.
+Writing $\one_{X_0} = \one_{G^n} - \one_{G^n \setminus X_0}$ and applying Cauchy--Schwarz yields
+\begin{align*}
+  \|\Gamma^{\mathrm{res}}\|_{\mathrm{op}}
+  &\ge \frac{\langle \one_{X_0} | \Gamma | \one_{X_1^{\mathrm{uniq}}} \rangle}{\sqrt{|X_0|\,|X_1^{\mathrm{uniq}}|}}
+   \ge \frac{|X_1^{\mathrm{uniq}}| - \sqrt{|G^n \setminus X_0|}\,\|\Gamma\|_{\mathrm{op}}\,\sqrt{|X_1^{\mathrm{uniq}}|}}{\sqrt{|X_0|\,|X_1^{\mathrm{uniq}}|}} \\
+  &\ge \sqrt{\frac{|X_1^{\mathrm{uniq}}|}{|X_0|}} - \sqrt{\frac{|G^n \setminus X_0|}{|X_0|}}\sqrt{k\rho}
+   \ge \sqrt{(1 - \rho)\rho} - \rho\sqrt{\frac{k}{1 - \rho}}
+   = \sqrt{\rho}\,\frac{1 - \rho - \sqrt{k\rho}}{\sqrt{1 - \rho}}.
+\end{align*}
+Since $\rho \le \frac{1}{4k+1}$, Lean~\texttt{thm11} proves $(1 - \rho)^2 > 3k\rho > k\rho$, ensuring $1 - \rho - \sqrt{k\rho} > 0$.
+
+\medskip
+\noindent\emph{Proof of \textup{(c)}.}
+Dividing~\eqref{eq:bonferroni-lb} by the square root of~\eqref{eq:two-part} cancels $\sqrt{1/q}$ identically, and bounding $\frac{q-1}{q} < 1$ with $\binom{n-1}{k}/\binom{n}{k} = \frac{n-k}{n}$ yields~\eqref{eq:main-bound}.
+Setting $d = x\,n^{k/(k+1)}$ gives $\binom{d+k-2}{k-1}/\binom{n}{k} + \frac{k(n-k)}{n d^2} \sim \frac{k}{n^{2k/(k+1)}}(x^{k-1} + x^{-2})$, minimized uniquely at $x_{\mathrm{opt}} = (\frac{2}{k-1})^{1/(k+1)}$, yielding the certified constants in Certificate~\texttt{cert14}.
+\end{proof}
+
+\section{Positive-Weight Certificate Barrier, \texorpdfstring{$k$}{k}-Threshold Tightness, and Finite-\texorpdfstring{$n$}{n} Separation}
+\label{sec:barrier}
+
+For $f : D \to \{0, 1\}$ ($D \subseteq G^n$), let $C_0(f)$ and $C_1(f)$ denote its $0$- and $1$-certificate complexities, and let $\ADV^+(f) := \sup_{\Gamma \ge 0,\, \Gamma \neq 0} \|\Gamma\|_{\mathrm{op}} / \max_i \|\Gamma \circ \Delta_i\|_{\mathrm{op}}$ be the positive-weight adversary bound~\cite{Ambainis2002,SpalekSzegedy2005}.
+
+\begin{theorem}[Positive-Weight Certificate Barrier, Exact $k$-Threshold Tightness, and Certified Crossovers]
+\label{thm:barrier}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Exact positive-weight certificate barrier:} For every Boolean function $f : D \to \{0, 1\}$,
+  \begin{equation}
+    \ADV^+(f) \;\le\; \sqrt{C_0(f)\,C_1(f)} \;\le\; \sqrt{C_1(f)\,n}.
+    \label{eq:pos-barrier}
+  \end{equation}
+
+  \item[\textup{(b)}] \emph{Exact tightness on $k$-Threshold:} For every $1 \le k \le n$, the Boolean threshold function $\THk_k^n(x) = \mathbf{1}[|x| \ge k]$ has $C_1(\THk_k^n) = k$, $C_0(\THk_k^n) = n - k + 1$, and its Hamming-$1$ positive-weight adversary on $\{|x| = k - 1\} \times \{|y| = k\}$ achieves exact equality $\ADV^+(\THk_k^n) = \sqrt{k(n - k + 1)} = \sqrt{C_0(\THk_k^n)\,C_1(\THk_k^n)}$.
+
+  \item[\textup{(c)}] \emph{Certified finite-$n$ separation beyond $\sqrt{kn}$:} Since $C_1(k\text{-}\mathrm{SUM}_{n, G}) = k$ (and $C_1(\mathrm{ED}_{n, G}) = 2$), $\ADV^+ \le \sqrt{kn}$ holds unconditionally, whereas Theorem~\ref{thm:nonasymp} strictly pierces $\sqrt{kn}$ at the certified zero-float crossovers (Certificate~\texttt{cert13}, under four-digit rational square-root bounds $\sqrt{2/79} < 0.1592$, $\sqrt{3/119} < 0.1588$, $\sqrt{4/159} < 0.1587$; Lean~\texttt{thm17}--\texttt{thm19}):
+  \begin{itemize}
+    \item $k = 2$ ($2$-Sum / Element Distinctness, $\rho = 1/79$): $n^* = 1{,}290$ ($d^* = 149$, $\ADV^\pm \ge 50.800 > 50.794 = \sqrt{2n^*}$); at $n = 5{,}000$, $\ADV^\pm \ge 125.23 > 100.00 = \sqrt{2n}$ (Lean~\texttt{thm17}).
+    \item $k = 3$ ($3$-Sum, $\rho = 1/119$): $n^* = 668$ ($d^* = 131$, $\ADV^\pm \ge 44.777 > 44.766 = \sqrt{3n^*}$); at $n = 1{,}000$, $\ADV^\pm \ge 60.54 > 54.77 = \sqrt{3n}$ (Lean~\texttt{thm18}).
+    \item $k = 4$ ($4$-Sum, $\rho = 1/159$): $n^* = 571$ ($d^* = 147$, $\ADV^\pm \ge 47.801 > 47.791 = \sqrt{4n^*}$); at $n = 1{,}000$, $\ADV^\pm \ge 74.83 > 63.25 = \sqrt{4n}$ (Lean~\texttt{thm19}).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof of \textup{(a)}.}
+Let $\Gamma \in \RR_{\ge 0}^{X_0 \times X_1}$ be any nonzero nonnegative matrix, and let $u \in \RR_{\ge 0}^{X_0}$, $v \in \RR_{\ge 0}^{X_1}$ be unit nonnegative principal singular vectors (existing by Perron--Frobenius on $\Gamma^T \Gamma$), so $\|\Gamma\|_{\mathrm{op}} = u^T \Gamma v$.
+For each $x \in X_0$ choose a $0$-certificate $C_0(x) \subseteq [n]$ with $|C_0(x)| \le C_0(f)$, and for each $y \in X_1$ choose a $1$-certificate $C_1(y) \subseteq [n]$ with $|C_1(y)| \le C_1(f)$.
+Because $f(x) = 0 \neq 1 = f(y)$, $x$ and $y$ must disagree on at least one coordinate $i \in C_0(x) \cap C_1(y)$, so $\Gamma_{xy} \le \sum_{i \in C_0(x) \cap C_1(y)} (\Gamma \circ \Delta_i)_{xy}$.
+Defining $u^{(i)}_x := u_x \mathbf{1}[i \in C_0(x)]$ and $v^{(i)}_y := v_y \mathbf{1}[i \in C_1(y)]$ and applying Cauchy--Schwarz gives
+\begin{align*}
+  \|\Gamma\|_{\mathrm{op}}
+  &\le \sum_{i=1}^n (u^{(i)})^T (\Gamma \circ \Delta_i) v^{(i)}
+   \le \Bigl(\max_{i \in [n]} \|\Gamma \circ \Delta_i\|_{\mathrm{op}}\Bigr) \sum_{i=1}^n \|u^{(i)}\|_2 \|v^{(i)}\|_2 \\
+  &\le \Bigl(\max_{i \in [n]} \|\Gamma \circ \Delta_i\|_{\mathrm{op}}\Bigr)
+       \sqrt{\sum_{i=1}^n \|u^{(i)}\|_2^2}\sqrt{\sum_{i=1}^n \|v^{(i)}\|_2^2}
+   \le \Bigl(\max_{i \in [n]} \|\Gamma \circ \Delta_i\|_{\mathrm{op}}\Bigr)\sqrt{C_0(f) C_1(f)},
+\end{align*}
+since $\sum_{i=1}^n \|u^{(i)}\|_2^2 = \sum_{x} |C_0(x)| u_x^2 \le C_0(f)\|u\|_2^2 = C_0(f)$ and likewise for $v$.
+
+\medskip
+\noindent\emph{Proof of \textup{(b)} and \textup{(c)}.}
+On $\THk_k^n$, the Hamming-$1$ bipartite adjacency matrix $B$ between $X_0 = \{|x|=k-1\}$ and $X_1 = \{|y|=k\}$ is biregular with degrees $d_0 = n - k + 1$ and $d_1 = k$, so $\|B\|_{\mathrm{op}} = \sqrt{k(n-k+1)}$, while each $B \circ \Delta_i$ is a partial matching of norm $1$ (Lean~\texttt{thm16}, Certificate~\texttt{cert09}).
+Part~\textup{(c)} follows directly from cross-multiplied integer evaluation of~\eqref{eq:main-bound} in Lean~\texttt{thm17}--\texttt{thm19} and Certificates~\texttt{cert10}--\texttt{cert13}.
+\end{proof}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.6pt}
+  \caption{Zero-float non-asymptotic Theorem~\ref{thm:nonasymp} lower bounds vs.\ the positive-weight barrier $\sqrt{kn}$ (Certificates~\texttt{cert10}--\texttt{cert13}).}
+  \label{tab:nonasymp}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    Problem & $n$ & Cutoff $d$ & $\rho = \binom{n}{k}/q$ & $\ADV^\pm_{\mathrm{Thm\,2}}$ (lb) & $\ADV^+ \le \sqrt{kn}$ & Ratio $\ADV^\pm / \sqrt{kn}$ \\
+    \midrule
+    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $1{,}000$ & $126$ & $1/79$ & $42.83$ & $44.72$ & $0.958$ \\
+    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $1{,}290^*$ & $149$ & $1/79$ & $\mathbf{50.80}$ & $50.79$ & $\mathbf{1.0001}$ \\
+    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $5{,}000$ & $368$ & $1/79$ & $\mathbf{125.23}$ & $100.00$ & $\mathbf{1.252}$ \\
+    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $100{,}000$ & $2{,}714$ & $1/79$ & $\mathbf{922.68}$ & $447.21$ & $\mathbf{2.063}$ \\
+    \midrule
+    $3$-Sum ($k=3$) & $668^*$ & $131$ & $1/119$ & $\mathbf{44.78}$ & $44.77$ & $\mathbf{1.0002}$ \\
+    $3$-Sum ($k=3$) & $1{,}000$ & $178$ & $1/119$ & $\mathbf{60.54}$ & $54.77$ & $\mathbf{1.105}$ \\
+    $3$-Sum ($k=3$) & $10{,}000$ & $1{,}000$ & $1/119$ & $\mathbf{340.85}$ & $173.21$ & $\mathbf{1.968}$ \\
+    \midrule
+    $4$-Sum ($k=4$) & $571^*$ & $147$ & $1/159$ & $\mathbf{47.80}$ & $47.79$ & $\mathbf{1.0002}$ \\
+    $4$-Sum ($k=4$) & $1{,}000$ & $232$ & $1/159$ & $\mathbf{74.83}$ & $63.25$ & $\mathbf{1.183}$ \\
+    $4$-Sum ($k=4$) & $10{,}000$ & $1{,}460$ & $1/159$ & $\mathbf{473.19}$ & $200.00$ & $\mathbf{2.366}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_nonasymptotic_separation_and_crossovers.png}
+  \caption{\textbf{Certified non-asymptotic $\Omega(n^{k/(k+1)})$ bounds vs.\ positive-weight barriers $\sqrt{kn}$.}
+  \textup{(a)} Explicit zero-$O(\cdot)$ Theorem~\ref{thm:nonasymp} curves across $n \in [10^2, 10^5]$ for $k = 2, 3, 4$ plotted against the dotted positive-weight ceilings $\sqrt{kn}$.
+  \textup{(b)} Separation ratio $\ADV^\pm_{\mathrm{Thm\,2}}/\sqrt{kn}$ piercing unity at exact crossovers $n^* = 1{,}290$ ($k=2$), $668$ ($k=3$), and $571$ ($k=4$).}
+  \label{fig:separation}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_threshold_tightness_and_asymptotic_constants.png}
+  \caption{\textbf{Exact $k$-Threshold tightness and explicit asymptotic constants $c_k$.}
+  \textup{(a)} Exact attainment $\ADV^+(\THk_k^n)/\sqrt{n} = \sqrt{k(n-k+1)/n}$ across $n = 6, 12, 20$ (Theorem~\ref{thm:barrier}(b)).
+  \textup{(b)} Explicit leading constants $c_k$ in $\ADV^\pm \ge c_k n^{k/(k+1)}$ for $k = 2,\dots,8$ at fixed $\rho = 1/(40k-1)$ (Certificate~\texttt{cert14}) and in the large-$q$ limit $\rho \to 0^+$.}
+  \label{fig:constants}
+\end{figure}
+
+\section{Formal Verification Architecture and Scope}
+\label{sec:verification}
+
+Our verification artifact transparently delineates machine-checked algebraic identities from prose spectral proofs and exact rational matrix certificates:
+
+\begin{itemize}
+  \item \textbf{Layer 1 — Constructive Lean~4.36.0 Kernel} (\nolinkurl{lean/QuantumQueryAdversaryKSum.lean}):
+  Twenty theorems compiled with \nolinkurl{lean -DwarningAsError=true}, zero external dependencies, zero \texttt{sorry}, zero \texttt{grind}, zero \texttt{Classical.choice}, and no custom axioms beyond standard constructive \texttt{propext}/\texttt{Quot.sound} (audited via \texttt{\#print axioms}).
+  Layer~1 formalizes the single-coordinate Hadamard cancellation, ramp minimax bounds, and hyperplane Gram norm decomposition (\texttt{thm01}--\texttt{thm05}), Stirling multiplicity sum and trace identities for $k = 2, 3, 4$ (\texttt{thm06}--\texttt{thm10}), the Bonferroni positivity inequality $3kCq < (q-C)^2$ for $q \ge (4k+1)C$ (\texttt{thm11}), exact binomial and cutoff balance identities (\texttt{thm12}--\texttt{thm14}), the Cauchy--Schwarz kernel and $k$-Threshold biregularity (\texttt{thm15}--\texttt{thm16}), cross-multiplied integer certifications of finite-$n$ separation at $n = 5{,}000$ ($k=2$), $n = 1{,}000$ ($k=3$), and $n = 1{,}000$ ($k=4$) (\texttt{thm17}--\texttt{thm19}), and exact error-amplification bounds (\texttt{thm20}).
+  The operator-norm shift-class spectral decomposition (Theorem~\ref{thm:stirling}(b)), general-$n$ block-adversary norm bounds (Theorem~\ref{thm:nonasymp}), and Perron--Frobenius barrier proof (Theorem~\ref{thm:barrier}(a)) are proved in full mathematical detail in Sections~\ref{sec:stirling}--\ref{sec:barrier}.
+
+  \item \textbf{Layer 2 — Zero-Float Python Verifier} (\nolinkurl{verification/verify_quantum_query_adversary.py}):
+  An AST-audited pure standard-library verifier using strictly \texttt{int} and \texttt{Fraction} (zero floats, zero numeric \texttt{/}, zero \texttt{**}, zero \texttt{limit\_denominator}), emitting $16$ SHA-256 certificates in \nolinkurl{certificates/MANIFEST.json} and validated by $56$ adversarial \texttt{pytest} checks in \nolinkurl{tests/test_adversarial.py}.
+  Layer~2 independently builds exact rational matrices over $\QQ$ for finite groups (including non-cyclic $\ZZ_2 \times \ZZ_2$), certifies exact operator-norm upper bounds via zero-float rational $\mathrm{LDL}^T$ Cholesky factorizations (\texttt{cert02}, \texttt{cert04}--\texttt{cert07}), verifies exact Stirling power-trace moments $\tr(G^r)$, verifies exact $k$-Threshold biregular matchings (\texttt{cert09}), and computes exact rational crossovers and constants (\texttt{cert10}--\texttt{cert15}).
+\end{itemize}
+
+\begin{thebibliography}{10}
+
+\bibitem{AaronsonShi2004}
+S.~Aaronson and Y.~Shi,
+\emph{Quantum lower bounds for the collision and the element distinctness problems},
+J.\ ACM \textbf{51} (2004), no.~4, 595--605.
+
+\bibitem{Ambainis2002}
+A.~Ambainis,
+\emph{Quantum lower bounds by quantum arguments},
+J.\ Comput.\ System Sci.\ \textbf{64} (2002), no.~4, 750--767.
+
+\bibitem{Ambainis2004}
+A.~Ambainis,
+\emph{Quantum walk algorithm for element distinctness},
+SIAM J.\ Comput.\ \textbf{37} (2007), no.~1, 210--239 (FOCS 2004).
+
+\bibitem{Ambainis2005}
+A.~Ambainis,
+\emph{Polynomial degree and lower bounds in quantum complexity: Collision and element distinctness with small range},
+Theory Comput.\ \textbf{1} (2005), 37--46.
+
+\bibitem{AmbainisKokainis2026}
+A.~Ambainis and M.~Kokainis,
+\emph{Elementary proofs of quantum lower bounds for element distinctness and $k$-sum},
+preprint arXiv:2610.32693, October 2026.
+
+\bibitem{BelovsSpalek2013}
+A.~Belovs and R.~\v{S}palek,
+\emph{Adversary lower bound for the $k$-sum problem},
+in \emph{Proc.\ 4th Innovations in Theoretical Computer Science (ITCS 2013)}, ACM, pp.~323--328.
+
+\bibitem{HoyerLeeSpalek2007}
+P.~H{\o}yer, T.~Lee, and R.~\v{S}palek,
+\emph{Negative weights make adversaries stronger},
+in \emph{Proc.\ 39th Annual ACM Symposium on Theory of Computing (STOC 2007)}, pp.~526--535.
+
+\bibitem{Reichardt2011}
+B.~W.~Reichardt,
+\emph{Reflections for quantum query algorithms},
+in \emph{Proc.\ 22nd Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2011)}, pp.~560--569.
+
+\bibitem{SpalekSzegedy2005}
+R.~\v{S}palek and M.~Szegedy,
+\emph{All quantum adversary methods are equivalent},
+Theory Comput.\ \textbf{2} (2006), 1--18 (ICALP 2005).
+
+\end{thebibliography}
+
+\end{document}

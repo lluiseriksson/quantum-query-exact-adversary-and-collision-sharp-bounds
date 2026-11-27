@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "d": 1,
+      "exact_ldlt_psd_certified": true,
+      "k": 2,
+      "n": 3,
+      "q": 3,
+      "ub1": "2/9",
+      "ub2": "8/27",
+      "ub_total": "14/27"
+    },
+    {
+      "d": 1,
+      "exact_ldlt_psd_certified": true,
+      "k": 2,
+      "n": 4,
+      "q": 2,
+      "ub1": "1/4",
+      "ub2": "3/4",
+      "ub_total": "1/1"
+    },
+    {
+      "d": 2,
+      "exact_ldlt_psd_certified": true,
+      "k": 2,
+      "n": 4,
+      "q": 2,
+      "ub1": "1/2",
+      "ub2": "3/16",
+      "ub_total": "11/16"
+    }
+  ]
+}

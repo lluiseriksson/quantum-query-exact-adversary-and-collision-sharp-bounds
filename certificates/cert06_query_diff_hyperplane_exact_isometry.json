@@ -1,0 +1,31 @@
+{
+  "cases": [
+    {
+      "binary_ldlt_certified": true,
+      "binary_op_norm_sq_ub": "2/9",
+      "binary_trace": "4/9",
+      "dim_ES": 3,
+      "k": 2,
+      "linear_ramp_isometry_eig": "1/18",
+      "q": 3
+    },
+    {
+      "binary_ldlt_certified": true,
+      "binary_op_norm_sq_ub": "4/25",
+      "binary_trace": "16/25",
+      "dim_ES": 5,
+      "k": 2,
+      "linear_ramp_isometry_eig": "1/25",
+      "q": 5
+    },
+    {
+      "binary_ldlt_certified": true,
+      "binary_op_norm_sq_ub": "2/9",
+      "binary_trace": "8/9",
+      "dim_ES": 9,
+      "k": 3,
+      "linear_ramp_isometry_eig": "2/81",
+      "q": 3
+    }
+  ]
+}

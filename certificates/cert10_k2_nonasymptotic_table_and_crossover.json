@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "adv_pm_sq_lb": "7136792388/83828875",
+      "beats_pos_barrier": false,
+      "d": 27,
+      "k": 2,
+      "n": 100,
+      "pos_barrier_sq": 200,
+      "ratio_sq_over_kn": "1784198097/4191443750",
+      "rho": "1/79"
+    },
+    {
+      "adv_pm_sq_lb": "105252335476/144600495",
+      "beats_pos_barrier": false,
+      "d": 79,
+      "k": 2,
+      "n": 500,
+      "pos_barrier_sq": 1000,
+      "ratio_sq_over_kn": "26313083869/36150123750",
+      "rho": "1/79"
+    },
+    {
+      "adv_pm_sq_lb": "522788064624/285028445",
+      "beats_pos_barrier": false,
+      "d": 126,
+      "k": 2,
+      "n": 1000,
+      "pos_barrier_sq": 2000,
+      "ratio_sq_over_kn": "32674254039/35628555625",
+      "rho": "1/79"
+    },
+    {
+      "adv_pm_sq_lb": "85395872704000/18476760081",
+      "beats_pos_barrier": true,
+      "d": 200,
+      "k": 2,
+      "n": 2000,
+      "pos_barrier_sq": 4000,
+      "ratio_sq_over_kn": "21348968176/18476760081",
+      "rho": "1/79"
+    },
+    {
+      "adv_pm_sq_lb": "59854261941376/9617685545",
+      "beats_pos_barrier": true,
+      "d": 232,
+      "k": 2,
+      "n": 2500,
+      "pos_barrier_sq": 5000,
+      "ratio_sq_over_kn": "7481782742672/6011053465625",
+      "rho": "1/79"
+    },
+    {
+      "adv_pm_sq_lb": "1807519030598656/115261802877",
+      "beats_pos_barrier": true,
+      "d": 368,
+      "k": 2,
+      "n": 5000,
+      "pos_barrier_sq": 10000,
+      "ratio_sq_over_kn": "112969939412416/72038626798125",
+      "rho": "1/79"
+    },
+    {
+      "adv_pm_sq_lb": "104117871171600/2634839837",
+      "beats_pos_barrier": true,
+      "d": 585,
+      "k": 2,
+      "n": 10000,
+      "pos_barrier_sq": 20000,
+      "ratio_sq_over_kn": "260294677929/131741991850",
+      "rho": "1/79"
+    },
+    {
+      "adv_pm_sq_lb": "13110769707642500160/15400106522671",
+      "beats_pos_barrier": true,
+      "d": 2714,
+      "k": 2,
+      "n": 100000,
+      "pos_barrier_sq": 200000,
+      "ratio_sq_over_kn": "40971155336382813/9625066576669375",
+      "rho": "1/79"
+    }
+  ]
+}

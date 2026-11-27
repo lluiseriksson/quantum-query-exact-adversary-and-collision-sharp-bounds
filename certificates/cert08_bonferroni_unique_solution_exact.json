@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "bonferroni_lb_X0": 50,
+      "bonferroni_lb_X1_uniq": 45,
+      "exact_X0": 64,
+      "exact_X1_uniq": 48,
+      "k": 2,
+      "n": 3,
+      "q": 5,
+      "q_n": 125
+    },
+    {
+      "bonferroni_lb_X0": 196,
+      "bonferroni_lb_X1_uniq": 105,
+      "exact_X0": 216,
+      "exact_X1_uniq": 108,
+      "k": 2,
+      "n": 3,
+      "q": 7,
+      "q_n": 343
+    },
+    {
+      "bonferroni_lb_X0": 968,
+      "bonferroni_lb_X1_uniq": 297,
+      "exact_X0": 1000,
+      "exact_X1_uniq": 300,
+      "k": 2,
+      "n": 3,
+      "q": 11,
+      "q_n": 1331
+    }
+  ]
+}

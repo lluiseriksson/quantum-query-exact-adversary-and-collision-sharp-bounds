@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "exact_attained_on_1": true,
+      "exact_op_norm_sq": "1/9",
+      "k": 2,
+      "q": 3
+    },
+    {
+      "exact_attained_on_1": true,
+      "exact_op_norm_sq": "4/25",
+      "k": 2,
+      "q": 5
+    },
+    {
+      "exact_attained_on_1": true,
+      "exact_op_norm_sq": "4/81",
+      "k": 3,
+      "q": 3
+    },
+    {
+      "exact_attained_on_1": true,
+      "exact_op_norm_sq": "1/16",
+      "k": 3,
+      "q": 4
+    }
+  ]
+}

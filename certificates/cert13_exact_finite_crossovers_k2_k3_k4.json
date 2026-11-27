@@ -1,0 +1,28 @@
+{
+  "crossovers": [
+    {
+      "adv_pm_sq_at_crossover": "8229576773029697507/3188951179375000",
+      "exact_crossover_n": 1290,
+      "k": 2,
+      "optimal_d": 149,
+      "pos_barrier_sq_at_crossover": 2580,
+      "rho": "1/79"
+    },
+    {
+      "adv_pm_sq_at_crossover": "4341486828554813001377/2165377480459375000",
+      "exact_crossover_n": 668,
+      "k": 3,
+      "optimal_d": 131,
+      "pos_barrier_sq_at_crossover": 2004,
+      "rho": "1/119"
+    },
+    {
+      "adv_pm_sq_at_crossover": "264992001737059115542177/115973990133240000000",
+      "exact_crossover_n": 571,
+      "k": 4,
+      "optimal_d": 147,
+      "pos_barrier_sq_at_crossover": 2284,
+      "rho": "1/159"
+    }
+  ]
+}

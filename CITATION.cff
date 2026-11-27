@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "Sharp Non-Asymptotic Quantum Query Lower Bounds for k-Sum and Element Distinctness via Exact Tensor-Projector Adversary Duals and Stirling Spectral Multiplicities"
+message: "If you use this work or its Lean 4 / Python verification artifacts, please cite it as below."
+type: software
+authors:
+  - family-names: Eriksson
+    given-names: Lluis
+date-released: "2026-11-27"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/lluiseriksson/quantum-query-exact-adversary-and-collision-sharp-bounds"
