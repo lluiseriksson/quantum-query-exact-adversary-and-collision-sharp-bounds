@@ -71,7 +71,7 @@ Motivated by Belovs--\v{S}palek's adversary construction~\cite{BelovsSpalek2013}
   \item \textbf{Zero-$O(\cdot)$ Non-Asymptotic $\Omega(n^{k/(k+1)})$ Lower Bounds with Exact $q$-Cancellation (Theorem~\ref{thm:nonasymp}).}
   Combining the truncated-ramp block adversary $\Gamma_S = (H_S \otimes B_S^{(d)})(\Pi_{E_S}\otimes I_{G^{[n]\setminus S}})$ with exact Bonferroni unique-solution counting ($q \ge (4k+1)\binom{n}{k}$) cancels $q$ identically between numerator and denominator, yielding closed-form rational lower bounds valid for every finite $n \ge k + 1$ and explicit leading constants $c_k$.
 
-  \item \textbf{Positive-Weight Certificate Barrier, $k$-Threshold Tightness, and Certified Crossovers (Theorem~\ref{thm:barrier}).}
+  \item \textbf{Positive-Weight Certificate Barrier, $k$-Threshold Tightness, and Crossovers (Theorem~\ref{thm:barrier}).}
   We give a self-contained proof of $\ADV^+(f) \le \sqrt{C_0(f)C_1(f)} \le \sqrt{C_1(f)n}$ for every total Boolean function $f : G^n \to \{0, 1\}$, certify exact equality on $k$-Threshold $\THk_k^n$, and pinpoint the exact finite dimensions $n^*$ where Theorem~\ref{thm:nonasymp} strictly pierces $\sqrt{kn}$ ($n^* = 1{,}290$ for $k=2$, $668$ for $k=3$, $571$ for $k=4$).
 \end{enumerate}
 
@@ -369,12 +369,12 @@ Part~\textup{(c)} follows directly from cross-multiplied integer evaluation of~\
 Our verification artifact transparently delineates machine-checked algebraic identities from prose spectral proofs and exact rational matrix certificates:
 
 \begin{itemize}
-  \item \textbf{Layer 1 — Constructive Lean~4.36.0 Kernel} (\nolinkurl{lean/QuantumQueryAdversaryKSum.lean}):
+  \item \textbf{Layer 1 --- Constructive Lean~4.36.0 Kernel} (\nolinkurl{lean/QuantumQueryAdversaryKSum.lean}):
   Twenty theorems compiled with \nolinkurl{lean -DwarningAsError=true}, zero external dependencies, zero \texttt{sorry}, zero \texttt{grind}, zero \texttt{Classical.choice}, and no custom axioms beyond standard constructive \texttt{propext}/\texttt{Quot.sound} (audited via \texttt{\#print axioms}).
   Layer~1 formalizes the single-coordinate Hadamard cancellation, ramp minimax bounds, and hyperplane Gram norm decomposition (\texttt{thm01}--\texttt{thm05}), Stirling multiplicity sum and trace identities for $k = 2, 3, 4$ (\texttt{thm06}--\texttt{thm10}), the Bonferroni positivity inequality $3kCq < (q-C)^2$ for $q \ge (4k+1)C$ (\texttt{thm11}), exact binomial and cutoff balance identities (\texttt{thm12}--\texttt{thm14}), the Cauchy--Schwarz kernel and $k$-Threshold biregularity (\texttt{thm15}--\texttt{thm16}), cross-multiplied integer certifications of finite-$n$ separation at $n = 5{,}000$ ($k=2$), $n = 1{,}000$ ($k=3$), and $n = 1{,}000$ ($k=4$) (\texttt{thm17}--\texttt{thm19}), and exact error-amplification bounds (\texttt{thm20}).
   The operator-norm shift-class spectral decomposition (Theorem~\ref{thm:stirling}(b)), general-$n$ block-adversary norm bounds (Theorem~\ref{thm:nonasymp}), and Perron--Frobenius barrier proof (Theorem~\ref{thm:barrier}(a)) are proved in full mathematical detail in Sections~\ref{sec:stirling}--\ref{sec:barrier}.
 
-  \item \textbf{Layer 2 — Zero-Float Python Verifier} (\nolinkurl{verification/verify_quantum_query_adversary.py}):
+  \item \textbf{Layer 2 --- Zero-Float Python Verifier} (\nolinkurl{verification/verify_quantum_query_adversary.py}):
   An AST-audited pure standard-library verifier using strictly \texttt{int} and \texttt{Fraction} (zero floats, zero numeric \texttt{/}, zero \texttt{**}, zero \texttt{limit\_denominator}), emitting $16$ SHA-256 certificates in \nolinkurl{certificates/MANIFEST.json} and validated by $56$ adversarial \texttt{pytest} checks in \nolinkurl{tests/test_adversarial.py}.
   Layer~2 independently builds exact rational matrices over $\QQ$ for finite groups (including non-cyclic $\ZZ_2 \times \ZZ_2$), certifies exact operator-norm upper bounds via zero-float rational $\mathrm{LDL}^T$ Cholesky factorizations (\texttt{cert02}, \texttt{cert04}--\texttt{cert07}), verifies exact Stirling power-trace moments $\tr(G^r)$, verifies exact $k$-Threshold biregular matchings (\texttt{cert09}), and computes exact rational crossovers and constants (\texttt{cert10}--\texttt{cert15}).
 \end{itemize}
