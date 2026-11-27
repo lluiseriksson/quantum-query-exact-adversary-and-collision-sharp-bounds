@@ -44,7 +44,7 @@ Yet standard proofs suppress explicit leading constants inside asymptotic $O(\cd
 We establish three exact, zero-$O(\cdot)$ structural theorems backed by constructive Lean~4.36.0 proofs and zero-float rational $\mathrm{LDL}^T$ certificates.
 First, for every $k \ge 1$ and finite abelian group $G$ of order $q \ge 2$, we prove that the single-subset tensor projector $H_S(\alpha) = \sum_{T \subseteq S} \alpha_{|T|} E_T$ ($\alpha_0 = 1$, $\alpha_k = 0$) satisfies the exact minimax query-difference law $\|H_S(\alpha) \circ \Delta_i\|_{\mathrm{op}} = \frac{q-1}{q}\max_{0 \le j \le k-1}|\alpha_j - \alpha_{j+1}| \ge \frac{q-1}{qk}$ (uniquely attained by the linear ramp $\alpha_j = 1 - j/k$), while the binary cutoff $H_S = I_{q^k} - E_1^{\otimes k}$ restricted via column inclusion $\Pi_{E_S}$ ($P_{E_S} := \Pi_{E_S}\Pi_{E_S}^T$) to the solution hyperplane $E_S = \{y \in G^k : \sum_{j \in S} y_j = 0\}$ (and identically for Element Distinctness $y_1 = y_2$ at $k = 2$) yields a Gram operator $H_S P_{E_S} H_S^T = (H_S\Pi_{E_S})(H_S\Pi_{E_S})^T$ with exact nonzero eigenvalues $m/q$ ($1 \le m \le \min(k, q)$) and \emph{Stirling multiplicities} $S_2(k, m)\prod_{j=1}^{m-1}(q - j)$, implying $\|H_S P_{E_S} H_S^T\|_{\mathrm{op}} = \min(k, q)/q$ identically (equaling $k/q$ whenever $q \ge k$).
 Second, combining the truncated-ramp block adversary $\Gamma_S = (H_S \otimes B_S^{(d)})(\Pi_{E_S} \otimes I_{G^{[n]\setminus S}})$ with Bonferroni unique-solution counting ($q \ge (4k+1)\binom{n}{k}$, $\rho = \binom{n}{k}/q$) cancels $q$ completely and delivers an explicit non-asymptotic bound $\ADV^\pm \ge (1 - \rho - \sqrt{k\rho})\bigl[(1 - \rho)\bigl(\binom{d+k-2}{k-1}/\binom{n}{k} + \frac{k(n-k)}{n d^2}\bigr)\bigr]^{-1/2}$ valid for all $n \ge k+1$ and $1 \le d \le n - k$, certifying explicit constants $c_2 > 0.428$ ($n^{2/3}$, large-$q$ limit $0.514$), $c_3 > 0.341$ ($n^{3/4}$, limit $0.408$), and $c_4 > 0.299$ ($n^{4/5}$, limit $0.357$).
-Third, we give a self-contained $4$-line proof of the positive-weight certificate barrier $\ADV^+(f) \le \sqrt{C_0(f)C_1(f)} \le \sqrt{C_1(f)n}$, prove exact tightness $\ADV^+(\THk_k^n) = \sqrt{k(n-k+1)}$ on $k$-Threshold, and certify exact finite crossovers (under four-digit rational square-root bounds) where Theorem~\ref{thm:nonasymp} strictly pierces $\sqrt{kn}$: $n^* = 1{,}290$ ($k = 2$), $n^* = 668$ ($k = 3$), and $n^* = 571$ ($k = 4$).
+Third, for every total Boolean function $f : G^n \to \{0, 1\}$, we give a self-contained $4$-line proof of the positive-weight certificate barrier $\ADV^+(f) \le \sqrt{C_0(f)C_1(f)} \le \sqrt{C_1(f)n}$, prove exact tightness $\ADV^+(\THk_k^n) = \sqrt{k(n-k+1)}$ on $k$-Threshold, and certify exact finite crossovers (under four-digit rational square-root bounds) where Theorem~\ref{thm:nonasymp} strictly pierces $\sqrt{kn}$: $n^* = 1{,}290$ ($k = 2$), $n^* = 668$ ($k = 3$), and $n^* = 571$ ($k = 4$).
 Twenty constructive Lean~4.36.0 theorems ($0$~\texttt{sorry}, $0$~\texttt{Classical.choice}), $16$ zero-float Python certificates, and $56$ adversarial tests accompany the paper.
 \end{abstract}
 
@@ -72,7 +72,7 @@ Motivated by Belovs--\v{S}palek's adversary construction~\cite{BelovsSpalek2013}
   Combining the truncated-ramp block adversary $\Gamma_S = (H_S \otimes B_S^{(d)})(\Pi_{E_S}\otimes I_{G^{[n]\setminus S}})$ with exact Bonferroni unique-solution counting ($q \ge (4k+1)\binom{n}{k}$) cancels $q$ identically between numerator and denominator, yielding closed-form rational lower bounds valid for every finite $n \ge k + 1$ and explicit leading constants $c_k$.
 
   \item \textbf{Positive-Weight Certificate Barrier, $k$-Threshold Tightness, and Certified Crossovers (Theorem~\ref{thm:barrier}).}
-  We give a self-contained proof of $\ADV^+(f) \le \sqrt{C_0(f)C_1(f)} \le \sqrt{C_1(f)n}$, certify exact equality on $k$-Threshold $\THk_k^n$, and pinpoint the exact finite dimensions $n^*$ where Theorem~\ref{thm:nonasymp} strictly pierces $\sqrt{kn}$ ($n^* = 1{,}290$ for $k=2$, $668$ for $k=3$, $571$ for $k=4$).
+  We give a self-contained proof of $\ADV^+(f) \le \sqrt{C_0(f)C_1(f)} \le \sqrt{C_1(f)n}$ for every total Boolean function $f : G^n \to \{0, 1\}$, certify exact equality on $k$-Threshold $\THk_k^n$, and pinpoint the exact finite dimensions $n^*$ where Theorem~\ref{thm:nonasymp} strictly pierces $\sqrt{kn}$ ($n^* = 1{,}290$ for $k=2$, $668$ for $k=3$, $571$ for $k=4$).
 \end{enumerate}
 
 \section{Exact Tensor-Projector Spectrum and Stirling Multiplicity Law}
@@ -273,25 +273,25 @@ Setting $d = x\,n^{k/(k+1)}$ gives $\binom{d+k-2}{k-1}/\binom{n}{k} + \frac{k(n-
 \section{Positive-Weight Certificate Barrier, \texorpdfstring{$k$}{k}-Threshold Tightness, and Finite-\texorpdfstring{$n$}{n} Separation}
 \label{sec:barrier}
 
-For $f : D \to \{0, 1\}$ ($D \subseteq G^n$), let $C_0(f)$ and $C_1(f)$ denote its $0$- and $1$-certificate complexities, and let $\ADV^+(f) := \sup_{\Gamma \ge 0,\, \Gamma \neq 0} \|\Gamma\|_{\mathrm{op}} / \max_i \|\Gamma \circ \Delta_i\|_{\mathrm{op}}$ be the positive-weight adversary bound~\cite{Ambainis2002,SpalekSzegedy2005}.
+For a total Boolean function $f : G^n \to \{0, 1\}$, let $C_0(f)$ and $C_1(f)$ denote its $0$- and $1$-certificate complexities, and let $\ADV^+(f) := \sup_{\Gamma \ge 0,\, \Gamma \neq 0} \|\Gamma\|_{\mathrm{op}} / \max_i \|\Gamma \circ \Delta_i\|_{\mathrm{op}}$ be the positive-weight adversary bound~\cite{Ambainis2002,SpalekSzegedy2005}.
 
 \begin{theorem}[Positive-Weight Certificate Barrier, Exact $k$-Threshold Tightness, and Certified Crossovers]
 \label{thm:barrier}
 \leavevmode
 \begin{enumerate}
-  \item[\textup{(a)}] \emph{Exact positive-weight certificate barrier:} For every Boolean function $f : D \to \{0, 1\}$,
+  \item[\textup{(a)}] \emph{Exact positive-weight certificate barrier:} For every total Boolean function $f : G^n \to \{0, 1\}$,
   \begin{equation}
     \ADV^+(f) \;\le\; \sqrt{C_0(f)\,C_1(f)} \;\le\; \sqrt{C_1(f)\,n}.
     \label{eq:pos-barrier}
   \end{equation}
 
-  \item[\textup{(b)}] \emph{Exact tightness on $k$-Threshold:} For every $1 \le k \le n$, the Boolean threshold function $\THk_k^n(x) = \mathbf{1}[|x| \ge k]$ has $C_1(\THk_k^n) = k$, $C_0(\THk_k^n) = n - k + 1$, and its Hamming-$1$ positive-weight adversary on $\{|x| = k - 1\} \times \{|y| = k\}$ achieves exact equality $\ADV^+(\THk_k^n) = \sqrt{k(n - k + 1)} = \sqrt{C_0(\THk_k^n)\,C_1(\THk_k^n)}$.
+  \item[\textup{(b)}] \emph{Exact tightness on $k$-Threshold:} For every $1 \le k \le n$, the total Boolean threshold function $\THk_k^n : \{0, 1\}^n \to \{0, 1\}$ defined by $\THk_k^n(x) = \mathbf{1}[|x| \ge k]$ has $C_1(\THk_k^n) = k$, $C_0(\THk_k^n) = n - k + 1$, and its Hamming-$1$ positive-weight adversary on $\{|x| = k - 1\} \times \{|y| = k\}$ achieves exact equality $\ADV^+(\THk_k^n) = \sqrt{k(n - k + 1)} = \sqrt{C_0(\THk_k^n)\,C_1(\THk_k^n)}$.
 
-  \item[\textup{(c)}] \emph{Certified finite-$n$ separation beyond $\sqrt{kn}$:} Since $C_1(k\text{-}\mathrm{SUM}_{n, G}) = k$ (and $C_1(\mathrm{ED}_{n, G}) = 2$), $\ADV^+ \le \sqrt{kn}$ holds unconditionally, whereas Theorem~\ref{thm:nonasymp} strictly pierces $\sqrt{kn}$ at the certified zero-float crossovers (Certificate~\texttt{cert13}, under four-digit rational square-root bounds $\sqrt{2/79} < 0.1592$, $\sqrt{3/119} < 0.1588$, $\sqrt{4/159} < 0.1587$; Lean~\texttt{thm17}--\texttt{thm19}):
+  \item[\textup{(c)}] \emph{Certified finite-$n$ separation beyond $\sqrt{kn}$:} Since $k\text{-}\mathrm{SUM}_{n, G}$ and $\mathrm{ED}_{n, G}$ are total Boolean functions on $G^n$ with $C_1(k\text{-}\mathrm{SUM}_{n, G}) = k$ and $C_1(\mathrm{ED}_{n, G}) = 2$, part~\textup{(a)} yields $\ADV^+ \le \sqrt{kn}$ unconditionally, whereas Theorem~\ref{thm:nonasymp} strictly pierces $\sqrt{kn}$ at the certified zero-float crossovers (Certificate~\texttt{cert13}, under four-digit rational square-root bounds $\sqrt{2/79} < 0.1592$, $\sqrt{3/119} < 0.1588$, $\sqrt{4/159} < 0.1587$; non-crossover checks in Certificates~\texttt{cert10}--\texttt{cert12} and Lean~\texttt{thm17}--\texttt{thm19} use $\sqrt{k\rho} < 0.16$; all lower bounds below are strictly rounded down and upper bounds strictly rounded up):
   \begin{itemize}
-    \item $k = 2$ ($2$-Sum / Element Distinctness, $\rho = 1/79$): $n^* = 1{,}290$ ($d^* = 149$, $\ADV^\pm \ge 50.800 > 50.794 = \sqrt{2n^*}$); at $n = 5{,}000$, $\ADV^\pm \ge 125.23 > 100.00 = \sqrt{2n}$ (Lean~\texttt{thm17}).
-    \item $k = 3$ ($3$-Sum, $\rho = 1/119$): $n^* = 668$ ($d^* = 131$, $\ADV^\pm \ge 44.777 > 44.766 = \sqrt{3n^*}$); at $n = 1{,}000$, $\ADV^\pm \ge 60.54 > 54.77 = \sqrt{3n}$ (Lean~\texttt{thm18}).
-    \item $k = 4$ ($4$-Sum, $\rho = 1/159$): $n^* = 571$ ($d^* = 147$, $\ADV^\pm \ge 47.801 > 47.791 = \sqrt{4n^*}$); at $n = 1{,}000$, $\ADV^\pm \ge 74.83 > 63.25 = \sqrt{4n}$ (Lean~\texttt{thm19}).
+    \item $k = 2$ ($2$-Sum / Element Distinctness, $\rho = 1/79$): $n^* = 1{,}290$ ($d^* = 149$, $\ADV^\pm \ge 50.800 > 50.794 > \sqrt{2n^*}$); at $n = 5{,}000$, $\ADV^\pm \ge 125.227 > 100.000 = \sqrt{2n}$ (Lean~\texttt{thm17}).
+    \item $k = 3$ ($3$-Sum, $\rho = 1/119$): $n^* = 668$ ($d^* = 131$, $\ADV^\pm \ge 44.776 > 44.767 > \sqrt{3n^*}$); at $n = 1{,}000$, $\ADV^\pm \ge 60.541 > 54.773 > \sqrt{3n}$ (Lean~\texttt{thm18}).
+    \item $k = 4$ ($4$-Sum, $\rho = 1/159$): $n^* = 571$ ($d^* = 147$, $\ADV^\pm \ge 47.800 > 47.792 > \sqrt{4n^*}$); at $n = 1{,}000$, $\ADV^\pm \ge 74.828 > 63.246 > \sqrt{4n}$ (Lean~\texttt{thm19}).
   \end{itemize}
 \end{enumerate}
 \end{theorem}
@@ -300,7 +300,7 @@ For $f : D \to \{0, 1\}$ ($D \subseteq G^n$), let $C_0(f)$ and $C_1(f)$ denote i
 \emph{Proof of \textup{(a)}.}
 Let $\Gamma \in \RR_{\ge 0}^{X_0 \times X_1}$ be any nonzero nonnegative matrix, and let $u \in \RR_{\ge 0}^{X_0}$, $v \in \RR_{\ge 0}^{X_1}$ be unit nonnegative principal singular vectors (existing by Perron--Frobenius on $\Gamma^T \Gamma$), so $\|\Gamma\|_{\mathrm{op}} = u^T \Gamma v$.
 For each $x \in X_0$ choose a $0$-certificate $C_0(x) \subseteq [n]$ with $|C_0(x)| \le C_0(f)$, and for each $y \in X_1$ choose a $1$-certificate $C_1(y) \subseteq [n]$ with $|C_1(y)| \le C_1(f)$.
-Because $f(x) = 0 \neq 1 = f(y)$, $x$ and $y$ must disagree on at least one coordinate $i \in C_0(x) \cap C_1(y)$, so $\Gamma_{xy} \le \sum_{i \in C_0(x) \cap C_1(y)} (\Gamma \circ \Delta_i)_{xy}$.
+Because $f$ is total on $G^n$, $x$ and $y$ must disagree on at least one coordinate $i \in C_0(x) \cap C_1(y)$ (otherwise a well-defined input $z \in G^n$ agreeing with $x$ on $C_0(x)$ and with $y$ on $C_1(y)$ would force $0 = f(z) = 1$, a contradiction); hence $\Gamma_{xy} \le \sum_{i \in C_0(x) \cap C_1(y)} (\Gamma \circ \Delta_i)_{xy}$.
 Defining $u^{(i)}_x := u_x \mathbf{1}[i \in C_0(x)]$ and $v^{(i)}_y := v_y \mathbf{1}[i \in C_1(y)]$ and applying Cauchy--Schwarz gives
 \begin{align*}
   \|\Gamma\|_{\mathrm{op}}
@@ -311,6 +311,7 @@ Defining $u^{(i)}_x := u_x \mathbf{1}[i \in C_0(x)]$ and $v^{(i)}_y := v_y \math
    \le \Bigl(\max_{i \in [n]} \|\Gamma \circ \Delta_i\|_{\mathrm{op}}\Bigr)\sqrt{C_0(f) C_1(f)},
 \end{align*}
 since $\sum_{i=1}^n \|u^{(i)}\|_2^2 = \sum_{x} |C_0(x)| u_x^2 \le C_0(f)\|u\|_2^2 = C_0(f)$ and likewise for $v$.
+(Note that totality is essential: on a partial domain $D \subsetneq G^n$, disjoint certificates $C_0(x) \cap C_1(y) = \emptyset$ can occur and $\ADV^+(f)$ can exceed $\sqrt{C_0(f)C_1(f)}$.)
 
 \medskip
 \noindent\emph{Proof of \textup{(b)} and \textup{(c)}.}
@@ -322,24 +323,24 @@ Part~\textup{(c)} follows directly from cross-multiplied integer evaluation of~\
   \centering
   \footnotesize
   \setlength{\tabcolsep}{3.6pt}
-  \caption{Zero-float non-asymptotic Theorem~\ref{thm:nonasymp} lower bounds vs.\ the positive-weight barrier $\sqrt{kn}$ (Certificates~\texttt{cert10}--\texttt{cert13}).}
+  \caption{Zero-float non-asymptotic Theorem~\ref{thm:nonasymp} lower bounds vs.\ the positive-weight barrier $\sqrt{kn}$ (Certificates~\texttt{cert10}--\texttt{cert12} with $\sqrt{k\rho} < 0.16$; crossover rows marked $^*$ from Certificate~\texttt{cert13} with four-digit bounds $\sqrt{2/79} < 0.1592$, $\sqrt{3/119} < 0.1588$, $\sqrt{4/159} < 0.1587$). All lower bounds and ratios are strictly rounded down; all $\sqrt{kn}$ ceilings are strictly rounded up.}
   \label{tab:nonasymp}
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
-    Problem & $n$ & Cutoff $d$ & $\rho = \binom{n}{k}/q$ & $\ADV^\pm_{\mathrm{Thm\,2}}$ (lb) & $\ADV^+ \le \sqrt{kn}$ & Ratio $\ADV^\pm / \sqrt{kn}$ \\
+    Problem & $n$ & Cutoff $d$ & $\rho = \binom{n}{k}/q$ & $\ADV^\pm_{\mathrm{Thm\,2}}$ (lb) & $\ADV^+ \le \sqrt{kn}$ & Ratio (lb) \\
     \midrule
-    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $1{,}000$ & $126$ & $1/79$ & $42.83$ & $44.72$ & $0.958$ \\
-    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $1{,}290^*$ & $149$ & $1/79$ & $\mathbf{50.80}$ & $50.79$ & $\mathbf{1.0001}$ \\
-    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $5{,}000$ & $368$ & $1/79$ & $\mathbf{125.23}$ & $100.00$ & $\mathbf{1.252}$ \\
-    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $100{,}000$ & $2{,}714$ & $1/79$ & $\mathbf{922.68}$ & $447.21$ & $\mathbf{2.063}$ \\
+    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $1{,}000$ & $126$ & $1/79$ & $42.827$ & $44.722$ & $0.957$ \\
+    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $1{,}290^*$ & $149$ & $1/79$ & $\mathbf{50.800}$ & $50.794$ & $\mathbf{1.0001}$ \\
+    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $5{,}000$ & $368$ & $1/79$ & $\mathbf{125.227}$ & $100.000$ & $\mathbf{1.252}$ \\
+    $2$-Sum / $\mathrm{ED}$ ($k=2$) & $100{,}000$ & $2{,}714$ & $1/79$ & $\mathbf{922.682}$ & $447.214$ & $\mathbf{2.063}$ \\
     \midrule
-    $3$-Sum ($k=3$) & $668^*$ & $131$ & $1/119$ & $\mathbf{44.78}$ & $44.77$ & $\mathbf{1.0002}$ \\
-    $3$-Sum ($k=3$) & $1{,}000$ & $178$ & $1/119$ & $\mathbf{60.54}$ & $54.77$ & $\mathbf{1.105}$ \\
-    $3$-Sum ($k=3$) & $10{,}000$ & $1{,}000$ & $1/119$ & $\mathbf{340.85}$ & $173.21$ & $\mathbf{1.968}$ \\
+    $3$-Sum ($k=3$) & $668^*$ & $131$ & $1/119$ & $\mathbf{44.776}$ & $44.767$ & $\mathbf{1.0002}$ \\
+    $3$-Sum ($k=3$) & $1{,}000$ & $178$ & $1/119$ & $\mathbf{60.541}$ & $54.773$ & $\mathbf{1.105}$ \\
+    $3$-Sum ($k=3$) & $10{,}000$ & $1{,}000$ & $1/119$ & $\mathbf{340.848}$ & $173.206$ & $\mathbf{1.967}$ \\
     \midrule
-    $4$-Sum ($k=4$) & $571^*$ & $147$ & $1/159$ & $\mathbf{47.80}$ & $47.79$ & $\mathbf{1.0002}$ \\
-    $4$-Sum ($k=4$) & $1{,}000$ & $232$ & $1/159$ & $\mathbf{74.83}$ & $63.25$ & $\mathbf{1.183}$ \\
-    $4$-Sum ($k=4$) & $10{,}000$ & $1{,}460$ & $1/159$ & $\mathbf{473.19}$ & $200.00$ & $\mathbf{2.366}$ \\
+    $4$-Sum ($k=4$) & $571^*$ & $147$ & $1/159$ & $\mathbf{47.800}$ & $47.792$ & $\mathbf{1.0002}$ \\
+    $4$-Sum ($k=4$) & $1{,}000$ & $232$ & $1/159$ & $\mathbf{74.828}$ & $63.246$ & $\mathbf{1.183}$ \\
+    $4$-Sum ($k=4$) & $10{,}000$ & $1{,}460$ & $1/159$ & $\mathbf{473.188}$ & $200.000$ & $\mathbf{2.365}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
